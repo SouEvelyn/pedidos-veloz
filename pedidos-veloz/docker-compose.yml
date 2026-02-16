@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - PEDIDOS_URL=http://pedidos-service:8001
+      - PAGAMENTOS_URL=http://pagamentos-service:8002
+    depends_on:
+      pedidos-service:
+        condition: service_healthy
+      pagamentos-service:
+        condition: service_healthy
+    networks:
+      - pedidos-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+
+  pedidos-service:
+    build: ./pedidos-service
+    ports:
+      - "8001:8001"
+    depends_on:
+      estoque-service:
+        condition: service_healthy
+    networks:
+      - pedidos-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+
+  pagamentos-service:
+    build: ./pagamentos-service
+    ports:
+      - "8002:8002"
+    networks:
+      - pedidos-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8002/health"]
+
+  estoque-service:
+    build: ./estoque-service
+    ports:
+      - "8003:8003"
+    networks:
+      - pedidos-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8003/health"]
+
+networks:
+  pedidos-net:
+    driver: bridge

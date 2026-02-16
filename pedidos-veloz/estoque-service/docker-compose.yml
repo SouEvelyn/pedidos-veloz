@@ -1,0 +1,4 @@
+# Credenciais (não versionar .env real!)
+POSTGRES_PASSWORD=password
+RABBITMQ_DEFAULT_USER=guest
+RABBITMQ_DEFAULT_PASS=guest
